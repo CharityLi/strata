@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>隔离测试页</title>
+<style>
+body{font:14px/1.7 -apple-system,"PingFang SC",sans-serif;padding:28px;color:#1f2937}
+code{background:#f3f4f6;padding:2px 6px;border-radius:4px}
+.row{margin:10px 0}
+input{padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;width:220px}
+button{padding:6px 12px;border:1px solid #d1d5db;background:#f9fafb;border-radius:6px;cursor:pointer}
+button:hover{background:#eef2f7}
+</style></head>
+<body>
+<h2>Cookie / Storage 隔离测试</h2>
+<div class="row">cookie: <code id="cookie" role="status">(空)</code></div>
+<div class="row">localStorage: <code id="ls" role="status">(空)</code></div>
+<div class="row">点击次数: <code id="hits" role="status">0</code></div>
+<div class="row">
+  <input id="val" placeholder="输入一个值" />
+  <button id="set">写入 cookie + storage</button>
+  <button id="clear">清空</button>
+  <button id="inc">点我 +1</button>
+</div>
+<script>
+function render(){
+  document.getElementById('cookie').textContent = document.cookie || '(空)'
+  document.getElementById('ls').textContent = localStorage.getItem('fxk_ls') || '(空)'
+}
+document.getElementById('set').onclick = function(){
+  var v = document.getElementById('val').value || 'x'
+  document.cookie = 'fxk_test=' + encodeURIComponent(v) + '; path=/; max-age=86400'
+  localStorage.setItem('fxk_ls', v)
+  render()
+}
+document.getElementById('clear').onclick = function(){
+  document.cookie = 'fxk_test=; path=/; max-age=0'
+  localStorage.removeItem('fxk_ls')
+  render()
+}
+var hits = 0
+document.getElementById('inc').onclick = function(){
+  hits++
+  document.getElementById('hits').textContent = String(hits)
+}
+render()
+</script>
+</body></html>

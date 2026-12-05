@@ -1,0 +1,195 @@
+/* base.css —— 拆分自原 style.css 第 1-89 行；加载顺序不可变（后面的覆盖前面的） */
+/* ===== 全局滚动条：整个应用只有这一处定义 =====
+   2026-11-12 鱼仔：「不要我说一个地方你就改一个地方，滚动条保持视觉统一」——
+   之前每条滚动容器各写一套（7px/8px/9px/白粗条），漏掉的就露出 macOS 默认样式。
+   这里一次定义细条 + 半透明拇指，下面各文件不再单独写滚动条，靠隐藏规则（height:0）除外。 */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 24%, transparent) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  border: 3px solid transparent; border-radius: var(--radius-sm); background-clip: content-box;
+  min-height: 30px;
+}
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text) 38%, transparent); background-clip: content-box; }
+::-webkit-scrollbar-thumb:active { background: color-mix(in srgb, var(--text) 52%, transparent); background-clip: content-box; }
+
+:root {
+  --sidebar-w: 244px;
+  /* 浮层视口修正（2026-11-19 主题面板被切）：浮层是裁剪成小块矩形的 WebContentsView，
+     里面 vh/vw 按那块小矩形算而不是按窗口算 —— 主题面板 46vh 从 437px 缩成 150px，
+     于是 4 行色卡塞不进去，出现滚动条还被切。overlay 页把窗口尺寸写进 --fxk-win-*，
+     壳里没人写就退回 100vh/100vw，两边结果完全一致。 */
+  --fxk-vh: calc(var(--fxk-win-h, 100vh) / 100);
+  --fxk-vw: calc(var(--fxk-win-w, 100vw) / 100);
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --h: 217;
+  --accent: #3b82f6;
+
+  /* ===== 浅色（默认）—— 每套主题一个浅底色 --tint + 强调色 --accent，
+     其余层次全部由 color-mix 从这两个颜色派生（2026-11-05 鱼仔要求：多做浅色系） ===== */
+  --bg: var(--tint);
+  --bar: color-mix(in srgb, var(--tint) 72%, #ffffff);
+  --panel: color-mix(in srgb, var(--tint) 84%, #ffffff);
+  --panel-2: color-mix(in srgb, var(--tint) 66%, #dfe4ec);
+  --line: color-mix(in srgb, var(--accent) 16%, #e0e5ee);
+  --text: color-mix(in srgb, var(--accent) 14%, #14181f);
+  /* 次级文字（--text-dim 的实体）。2026-11-21 t46 把基色从 #6b7280 调到 #5b6370：
+     实测（/tmp/t46-contrast.cjs，WCAG 相对亮度）旧值在 --panel-2（侧栏底、控件 hover 底）
+     上只有 3.93–4.39:1，11 套浅色主题全部不达 AA 4.5；这是分节标题、说明文字、
+     地址栏占位符实际用的颜色，不是纯装饰，必须达 4.5。
+     只调浅色这一处：深色组的 --muted 见下面 :root[data-mode="dark"]，实测 5.26–6.43:1 已达标，
+     在深底上调深反而会掉对比，所以不动。 */
+  --muted: color-mix(in srgb, var(--accent) 13%, #5b6370);
+  --chip: color-mix(in srgb, var(--tint) 78%, #e4eaf2);
+  --chip-hover: color-mix(in srgb, var(--tint) 56%, #d8e0ea);
+  --active: color-mix(in srgb, var(--accent) 13%, var(--tint));
+  --active-line: color-mix(in srgb, var(--accent) 36%, #ffffff);
+  --card: color-mix(in srgb, var(--tint) 22%, #ffffff);
+  --card-line: color-mix(in srgb, var(--accent) 12%, #e2e6ee);
+  --hover-2: color-mix(in srgb, var(--tint) 74%, #e2e8f1);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --on-accent: #ffffff;
+  --mask: rgba(15,23,42,.32);
+  /* 2026-11-21 t46 扁平化：阴影只保留「浮层 / 面板 / 下拉菜单」这一类元素，且只有单层
+     0 1px 3px 这一档。卡片、模态、弹层原来有三档强度不同的投影，全部收敛到同一档。
+     为什么敢砍：层次感改由 --surface / --surface-2 / --surface-3 三档底色 + 1px 边框表达；
+     只删阴影不做色阶，界面会糊成一片（这是 t46 修订时踩到的坑，别只删投影）。 */
+  --shadow-card: var(--shadow-pop);
+  --shadow-pop: 0 1px 3px rgba(0,0,0,.10);
+  --shadow-modal: var(--shadow-pop);
+  --ghost: color-mix(in srgb, var(--tint) 52%, #e8ecf2);
+  --ghost-hover: color-mix(in srgb, var(--tint) 36%, #dde3ec);
+  --ghost-ink: color-mix(in srgb, var(--accent) 16%, #4b5563);
+  /* 分组色块的辅助墨色（2026-11-21 t60 引入，2026-11-22 t86 起**不再参与色块配色**）。
+     t60 用它把分组色压深到 62% 好让写死的白字达标，鱼仔看到的是「颜色被压暗、像没恢复」；
+     t86 把色块改回 100% 原色，字色改用下面按亮度算出来的 --group-ink。
+     变量保留：它仍是「深色墨色」的语义值（与深色主题同源），直接删会让引用处静默失效。 */
+  --group-shade: #0b1220;
+  /* 分组色块上的字色（2026-11-22 t86）。这里的白字只用于「拿不到分组色」的兜底；
+     真实值由 render.js 的 groupInkFor() 按色块亮度逐色写进行内 style（#0b1220 / #fff / #000 三选一），
+     组名、折叠箭头、小圆点、组按钮、重命名输入框全部引用它。 */
+  --group-ink: #ffffff;
+
+  /* ===== 外观 v2 收敛变量（2026-11-21 t46）—— 全仓唯一外观来源 =====
+     为什么收敛：旧样式里 chrome/stage/sidebar/misc/agent 五个文件各自写 hex、各自写
+     radius、各自写 box-shadow，同一个「卡片」在三个文件里是三种圆角两种投影，
+     改一次视觉要改五个文件还漏 —— 所以这里只留一套语义变量，其它文件一律引用。
+       --surface   页面/顶栏底（= 旧 --panel）
+       --surface-2 控件底、hover 底（= 旧 --panel-2）
+       --surface-3 更浅一档的面（= 旧 --card），用于「面中面」而不靠阴影
+       --border    1px 常规分隔线（= 旧 --line）
+       --border-strong 1px 需要看清的分隔（面板外框 / 选中框），比 --border 明显一档
+       --text / --text-dim 主要文字 / 次级文字（= 旧 --muted）
+       --accent    主题强调色，选中态只允许 1px 边框 + 极浅 accent 底
+       --radius-sm 8px（控件）/ --radius-md 12px（容器与浮层）—— 只有两档，8px 网格基线
+       --shadow-pop 唯一允许的阴影，单层 0 1px 3px
+     旧变量（--panel / --line / --muted / --card）保留为别名，避免一次改动 900 处引用；
+     新写的样式必须用这里的 --surface* / --border* / --radius-* / --shadow-pop。 */
+  --surface: var(--panel);
+  --surface-2: var(--panel-2);
+  --surface-3: var(--card);
+  --border: var(--line);
+  --border-strong: color-mix(in srgb, var(--accent) 34%, #c7d1e0);
+  --text-dim: var(--muted);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  /* 语义色与文件类型色：原来散落在 misc.css / panels.css 里的硬编码 hex 全部收到这里，
+     其它样式文件只许引用变量（契约第 6 条：其余样式文件不得硬编码 hex）。 */
+  --danger: #dc2626;
+  --star: #f59e0b;
+  --file-image: #3b9d6e;
+  --file-archive: #c08a2e;
+  --file-media: #7a6bd6;
+  --file-doc: #4a86d8;
+  --file-app: #dc2626;
+
+  /* ===== 控件尺寸令牌（2026-11-21 t34「按钮统一规格」）=====
+     为什么加：同一个「图标按钮」在 0.5.51 里有五种尺寸、两种显隐策略 ——
+     顶栏 28×28（stage.css .icon-btn）、地址栏再收窄成 26×26（misc.css 特例）、
+     星标 22、rail 收起 22、下载/历史行尾 26 且只在 hover 才现身。
+     鱼仔的实际感受是「小、挤、找不到」，而每多一处特例，下次改就又漏一处。
+     所以按「点击目标」分三档，各控件只引用令牌，不再自己写 px：
+       --ctl-lg 32 —— 主要图标按钮（顶栏 / 地址栏 / 面板头部），鼠标最容易点的位置
+       --ctl-md 26 —— 次控件（地址栏星标、rail 收起、行尾操作），热区仍 ≥24
+       --ctl-sm 24 —— 行内小按钮的最小高度
+     图标视觉统一 16px（--ico-*）；文字型图标（★ ↑ ↓ ✕ 等）由 font-size 对齐到同一视觉高度。
+     这里只放尺寸不放颜色：颜色仍随主题从 --text / --muted 派生（浅色深色都自动跟随）。 */
+  --ctl-lg: 32px;
+  --ctl-md: 26px;
+  --ctl-sm: 24px;
+  --ico-lg: 16px;
+  --ico-md: 16px;
+}
+
+/* ===== 深色（可切换） ===== */
+:root[data-mode="dark"] {
+  --bg: hsl(var(--h) 38% 8%);
+  --bar: hsl(var(--h) 38% 10%);
+  --panel: hsl(var(--h) 34% 11%);
+  --panel-2: hsl(var(--h) 30% 17%);
+  --line: hsl(var(--h) 26% 27%);
+  --text: hsl(var(--h) 22% 93%);
+  --muted: hsl(var(--h) 16% 63%);
+  --chip: hsl(var(--h) 32% 14%);
+  --chip-hover: hsl(var(--h) 28% 20%);
+  --active: hsl(var(--h) 46% 24%);
+  --active-line: hsl(var(--h) 56% 46%);
+  --card: hsl(var(--h) 30% 18%);
+  --card-line: hsl(var(--h) 26% 29%);
+  --hover-2: hsl(var(--h) 32% 23%);
+  --accent-soft: color-mix(in srgb, var(--accent) 28%, transparent);
+  --on-accent: #ffffff;
+  --mask: rgba(4,7,11,.7);
+  /* 深色下同样是单层 0 1px 3px（rgba 黑在深底上已经够用，不做发光） */
+  --shadow-card: var(--shadow-pop);
+  --shadow-pop: 0 1px 3px rgba(0,0,0,.10);
+  --shadow-modal: var(--shadow-pop);
+  --border-strong: color-mix(in srgb, var(--accent) 34%, hsl(var(--h) 24% 46%));
+  --ghost: rgba(255,255,255,.12);
+  --ghost-hover: rgba(255,255,255,.30);
+  --ghost-ink: #cfd8e6;
+}
+
+/* ===== 浅色系主题（Edge 主题页风格，12 套）：
+   每套 = 一个浅底色 --tint + 一个强调色 --accent，深色模式复用 --h 生成同名深色版 ===== */
+:root[data-accent="edge"]     { --h: 200; --accent: #0f6cbd; --tint: #dbe6ec; }  /* 海盐雾蓝 */
+:root[data-accent="blue"]     { --h: 216; --accent: #4a7fc1; --tint: #e8f0fc; }  /* 雾蓝 */
+:root[data-accent="cloud"]    { --h: 218; --accent: #5b7fbd; --tint: #f1f3f8; }  /* 云白 */
+:root[data-accent="violet"]   { --h: 262; --accent: #7d6bc4; --tint: #f0ecfd; }  /* 薰衣草 */
+:root[data-accent="emerald"]  { --h: 160; --accent: #23a06f; --tint: #e6f7ef; }  /* 薄荷 */
+:root[data-accent="sage"]     { --h: 132; --accent: #5f8f6d; --tint: #ecf5e9; }  /* 灰绿 */
+:root[data-accent="amber"]    { --h: 35;  --accent: #c08a3e; --tint: #fdf3e0; }  /* 奶油 */
+:root[data-accent="rose"]     { --h: 342; --accent: #d6648a; --tint: #fde9f0; }  /* 樱粉 */
+:root[data-accent="cyan"]     { --h: 188; --accent: #2d95a3; --tint: #e4f5f7; }  /* 海盐青 */
+:root[data-accent="sand"]     { --h: 28;  --accent: #a8836b; --tint: #f8f0e7; }  /* 浅褐 */
+:root[data-accent="mauve"]    { --h: 308; --accent: #9c6f9a; --tint: #f9ecf6; }  /* 藕荷 */
+:root[data-accent="graphite"] { --h: 215; --accent: #5b6b7f; --tint: #edf0f4; }  /* 石墨 */
+
+* { box-sizing: border-box; }
+
+/* 关键：.modal-mask 用了 display:grid，会盖掉浏览器对 [hidden] 的默认 display:none，
+   导致遮罩层永远显示、吃掉全窗口的点击（表现为 UI 发灰模糊、点不动）。 */
+[hidden] { display: none !important; }
+
+/* 「只测量、不绘制」：面板级浮层由原生浮层视图（overlay host）接管显示时，壳里这份
+   仍然是唯一的数据源（事件回放、取值、定位都靠它），但绝不能再画一遍。
+   为什么用 visibility 而不是 display:none —— display:none 会让元素退出布局，
+   getBoundingClientRect() 全变 0，浮层的矩形就算不出来了（这正是历史面板闪层的另一半成因）。
+   visibility:hidden 保留布局与尺寸，并且对 Chromium 来说「不可见 ⇒ 不画」，
+   于是「先量后开」期间屏幕上不会出现壳里的那份。
+   注意：只有在 overlay 可用（FXK_VIEWS 非 webview）时才会打这个类，回退路径行为不变。 */
+.mirror-src { visibility: hidden !important; }
+
+html, body {
+  margin: 0; height: 100%;
+  /* 2026-11-21 t46：原来这里有一层径向渐变的背景光斑（左上角泛主题色）。
+     扁平化要求零渐变，改成纯色底 —— 主题色调由 --bg（= --tint）本身承担，
+     浅色下依然带主题色，不会退化成纯白。 */
+  background: var(--bg); color: var(--text);
+  font: 13px/1.5 -apple-system, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow: hidden; user-select: none;
+}
+

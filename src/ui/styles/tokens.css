@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Fx Browser v2 · Edge Fluent Design Tokens
+   干净、通透、克制：柔和壳底色 + 圆角悬浮网页画布 + 纯白选中卡片 + 统一 SVG 图标
+   ========================================================================== */
+
+:root {
+  --sidebar-w: 226px;
+  --topbar-h: 38px;
+  --addrbar-h: 38px;
+  --favbar-h: 28px;
+  --canvas-gap: 4px;
+  --canvas-radius: 9px;
+  --rail-w: 0px;
+
+  /* 默认主题：Edge 经典海盐浅蓝灰（对标 edge-same-page.png） */
+  --h: 200;
+  --accent: #0f6cbd;
+  --shell-bg: #dbe6ec;
+  --shell-bg-subtle: #e4edf2;
+
+  /* 语义色阶 */
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-hover: rgba(15, 23, 42, 0.055);
+  --surface-active: rgba(15, 23, 42, 0.09);
+  --card-active: #ffffff;
+  --omni-bg: #ffffff;
+  --omni-border: rgba(15, 23, 42, 0.09);
+  --omni-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 0 0 0.5px rgba(15, 23, 42, 0.05);
+
+  --border: rgba(15, 23, 42, 0.085);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --canvas-border: rgba(15, 23, 42, 0.11);
+
+  --text: #1b2430;
+  --text-secondary: #526071;
+  --text-tertiary: #7b8898;
+
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-border: color-mix(in srgb, var(--accent) 42%, transparent);
+  --on-accent: #ffffff;
+
+  --green: #16a34a;
+  --amber: #d97706;
+  --danger: #dc2626;
+  --star: #f59e0b;
+
+  --shadow-card: 0 1px 2.5px rgba(15, 23, 42, 0.08), 0 0 0 0.5px rgba(15, 23, 42, 0.05);
+  --shadow-pop: 0 8px 28px rgba(15, 23, 42, 0.14), 0 1.5px 4px rgba(15, 23, 42, 0.07), 0 0 0 0.5px rgba(15, 23, 42, 0.08);
+  --shadow-modal: 0 18px 48px rgba(15, 23, 42, 0.22), 0 0 0 0.5px rgba(15, 23, 42, 0.08);
+  --mask: rgba(15, 23, 42, 0.34);
+
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+}
+
+/* 12 套 Edge 柔和浅色主题 */
+:root[data-accent="edge"]     { --h: 200; --accent: #0f6cbd; --shell-bg: #dbe6ec; --shell-bg-subtle: #e5eef3; }
+:root[data-accent="blue"]     { --h: 215; --accent: #2563eb; --shell-bg: #e1ebfa; --shell-bg-subtle: #ebf2fc; }
+:root[data-accent="cloud"]    { --h: 220; --accent: #3b6fd4; --shell-bg: #eef1f5; --shell-bg-subtle: #f5f7fa; }
+:root[data-accent="violet"]   { --h: 258; --accent: #7058cc; --shell-bg: #eae6fa; --shell-bg-subtle: #f2effd; }
+:root[data-accent="emerald"]  { --h: 162; --accent: #108a5f; --shell-bg: #ddf2ea; --shell-bg-subtle: #e8f7f1; }
+:root[data-accent="sage"]     { --h: 138; --accent: #4c7f5a; --shell-bg: #e3efe3; --shell-bg-subtle: #edf5ed; }
+:root[data-accent="amber"]    { --h: 34;  --accent: #b87a28; --shell-bg: #f6ebd8; --shell-bg-subtle: #fbf3e5; }
+:root[data-accent="rose"]     { --h: 342; --accent: #c9527c; --shell-bg: #f7e4eb; --shell-bg-subtle: #fbeff3; }
+:root[data-accent="cyan"]     { --h: 190; --accent: #1d8796; --shell-bg: #dceff2; --shell-bg-subtle: #e7f5f7; }
+:root[data-accent="sand"]     { --h: 28;  --accent: #9a7459; --shell-bg: #f0e7de; --shell-bg-subtle: #f7f0e9; }
+:root[data-accent="mauve"]    { --h: 306; --accent: #8f5f8d; --shell-bg: #f1e4ef; --shell-bg-subtle: #f7eef6; }
+:root[data-accent="graphite"] { --h: 214; --accent: #4f6075; --shell-bg: #e4e8ee; --shell-bg-subtle: #edf0f4; }
+
+/* 深色模式（Edge Fluent Dark Mica） */
+:root[data-mode="dark"] {
+  --shell-bg: hsl(var(--h) 20% 13%);
+  --shell-bg-subtle: hsl(var(--h) 18% 16%);
+  --surface: hsl(var(--h) 18% 18%);
+  --surface-elevated: hsl(var(--h) 18% 21%);
+  --surface-hover: rgba(255, 255, 255, 0.065);
+  --surface-active: rgba(255, 255, 255, 0.11);
+  --card-active: hsl(var(--h) 18% 24%);
+  --omni-bg: hsl(var(--h) 18% 19%);
+  --omni-border: rgba(255, 255, 255, 0.09);
+  --omni-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --canvas-border: rgba(255, 255, 255, 0.1);
+
+  --text: #edf2f7;
+  --text-secondary: #a0aec0;
+  --text-tertiary: #718096;
+
+  --accent-soft: color-mix(in srgb, var(--accent) 24%, transparent);
+  --accent-border: color-mix(in srgb, var(--accent) 55%, transparent);
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+  --shadow-pop: 0 12px 34px rgba(0, 0, 0, 0.48), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  --shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.56), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --mask: rgba(6, 10, 16, 0.58);
+}

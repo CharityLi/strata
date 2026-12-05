@@ -1,0 +1,47 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# v2 前端构建产物（src/renderer-v2）由 vite build 自动生成，不入库
+src/renderer-v2/
+
+# 构建工具与打包产物
+.tools/
+*.tgz
+
+# 验收截图（体积大，归档到 NAS 而非版本库）
+shots/
+
+# 手工备份
+.backup/
+*.bak*
+*.bak2-*
+
+# 签名与证书：含私钥，严禁入库
+.signing/
+*.p12
+*.pem
+*.key
+*.keychain-db
+
+# 运行时凭据、令牌与环境变量
+.env
+.env.*
+credentials.json
+device.key
+gateway-token.txt
+
+# 编辑器与 Python 缓存
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+
+# 文档中间产物与图标生成中间物
+docs/*.html
+assets/icon.iconset/
+
+# Windows 打包缓存与产物（体积大，只留 scripts/build-win.sh）
+.build-win/
+dist-win/

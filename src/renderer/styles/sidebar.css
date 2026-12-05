@@ -1,0 +1,273 @@
+/* 侧边栏壳的样式 —— 变量全部来自 styles/base.css（与主壳同一套），这里只放侧栏专属值。
+   2026-11-21 t46 修：原先本文件自己复制了一整份 :root 变量表（11 套主题色 + 深色组 + 派生色），
+   而 sidebar.html 只加载了 sidebar.css —— 于是 base.css 里新加的语义变量
+   （--surface / --surface-2 / --surface-3 / --border / --border-strong / --radius-sm /
+   --radius-md / --shadow-pop / --text-dim）在侧栏视图里根本不存在：
+   var(--radius-sm) 解析失败 → 按钮圆角退化成 0；var(--surface-2) 失效 → 图标条没有底色。
+   实测（t46 隔离实例 7450，壳内 iframe 载入 sidebar.html）：修复前 .rbtn border-radius=0px、
+   #rail background=rgba(0,0,0,0)。这就是「两套变量并存」的实际后果，不是理论风险。
+   现在 sidebar.html 先加载 styles/base.css，本文件只保留侧栏专属变量。 */
+:root {
+  --rail-w: 36px; /* 由 src/shared/sidebar-const.js 的 RAIL_W 在启动时覆盖 */
+  --head-h: 38px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0; height: 100%;
+  background: transparent;
+  color: var(--text);
+  font: 13px/1.45 -apple-system, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+/* ---------------- 图标条（v2 Edge 一体化：无缝透明融入主壳底色，零硬边框割裂） ---------------- */
+#rail {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: var(--rail-w);
+  display: flex; flex-direction: column; align-items: center;
+  gap: 4px; padding: 6px 0 8px;
+  background: transparent;
+  border-left: 0;
+}
+#rail .grow { flex: 1; }
+.rbtn {
+  position: relative;
+  width: 28px; height: 28px; flex: none;
+  display: grid; place-items: center;
+  border: 1px solid transparent; border-radius: 7px;
+  background: transparent; color: var(--text);
+  font-size: 15px; line-height: 1;
+  cursor: pointer;
+  transition: background-color .12s, color .12s, box-shadow .12s;
+}
+.rbtn::after { content: ''; position: absolute; inset: -2px; }
+.rbtn:hover { background: rgba(15, 23, 42, .06); color: var(--text); }
+:root[data-mode="dark"] .rbtn:hover { background: rgba(255, 255, 255, .08); }
+.rbtn.on {
+  background: #ffffff;
+  box-shadow: 0 1px 2.5px rgba(15, 23, 42, .10), 0 0 0 0.5px rgba(15, 23, 42, .06);
+  border-color: transparent;
+}
+:root[data-mode="dark"] .rbtn.on {
+  background: hsl(var(--h) 18% 24%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+.rbtn .ico { font-size: 16px; display: grid; place-items: center; }
+.rbtn .ico img { width: 18px; height: 18px; border-radius: 5px; object-fit: contain; display: block; }
+/* 站点状态点（鱼仔 m01838）：运行中=实心，没打开=空心，播放中=绿色呼吸 */
+.rbtn .run {
+  position: absolute; right: 2px; bottom: 2px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--muted) 55%, transparent);
+  box-sizing: border-box;
+  transition: background .16s, border-color .16s;
+}
+.rbtn.live .run {
+  background: var(--accent);
+  border-color: color-mix(in srgb, var(--panel) 85%, transparent);
+}
+.rbtn.live.playing .run {
+  background: var(--green);
+  /* 播放中用透明度呼吸代替原来的外发光光环（控件零阴影） */
+  animation: runPulse 1.6s ease-in-out infinite;
+}
+@keyframes runPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+/* 没打开的站点：图标淡一点，一眼能和后台跑着的区分开 */
+.rbtn:not(.live) .ico { opacity: .5; }
+.rbtn:not(.live):hover .ico { opacity: 1; }
+/* 波次2.1-B2：未读红点胶囊 —— 图标右上角，绝对定位不撑变形图标布局 */
+.rbtn .sb-badge {
+  position: absolute;
+  top: -4px; right: -5px;
+  min-width: 14px; height: 14px;
+  padding: 0 3.5px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #ef4444;
+  color: #fff;
+  font-size: 9.5px; font-weight: 700; line-height: 1;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--panel) 85%, transparent);
+  pointer-events: none;
+  z-index: 2;
+  box-sizing: border-box;
+}
+#rail .sep { width: 22px; height: 1px; background: var(--border); margin: 4px 0; flex: none; }
+
+/* ---------------- 面板（与主网页画布完全统一：9px 圆角 + 四边等宽 1px 边框 + 底留 4px） ---------------- */
+#panel {
+  position: absolute; top: 0; right: var(--rail-w); bottom: 4px;
+  width: var(--panel-w, 560px);
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+  overflow: visible;
+  box-sizing: border-box;
+}
+#panel .barline { display: none; }
+
+/* 图标条顶部的动作组（刷新 / 更多 / 收起），展开态才显示 */
+#rail .topacts { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+#rail .topacts .rbtn { font-size: 16px; color: var(--text-dim); }
+#rail .topacts .rbtn:hover { color: var(--text); }
+#rail .topacts .rbtn.spin { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 左边缘外置拖拽手柄：不挤占面板内部画面，保证上下左右四边边框等宽一致 */
+#grip {
+  position: absolute; left: -4px; top: 8px; bottom: 8px; width: 6px;
+  border-radius: 3px;
+  cursor: col-resize; z-index: 5;
+}
+#grip:hover { background: var(--accent-soft); }
+body.dragging { cursor: col-resize; }
+body.dragging #grip { background: var(--accent); }
+
+/* 站点页由原生视图盖在这一块上：这里只留透明底 */
+#view { flex: 1; min-height: 0; background: transparent; }
+
+/* ---------------- 空态 ---------------- */
+#empty {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 26px; text-align: center;
+  background: var(--panel);
+}
+#empty .etitle { font-size: 13px; font-weight: 650; color: var(--text); }
+#empty .ehint { font-size: 11.5px; color: var(--muted); line-height: 1.65; max-width: 250px; }
+
+/* 表单的关闭叉：面板没有标题栏了，表单得自己带一个出口 */
+.sheetx {
+  position: absolute; right: 10px; top: 10px;
+  width: 24px; height: 24px; display: grid; place-items: center;
+  border: 0; border-radius: var(--radius-sm); background: transparent;
+  color: var(--text-dim); font-size: 13px; cursor: pointer;
+}
+.sheetx:hover { background: var(--surface-3); color: var(--text); }
+
+/* ---------------- 弹层（添加网站 / 重命名） ---------------- */
+/* 0.5.47（鱼仔 m01715）：原来是铺满整个面板的大表单，现在就是图标条左侧一张 300px 的小卡片，
+   面板收起时也能弹。壳会在弹层打开时向左扩到 .pop 宽度，卡片才画得下。 */
+/* t49 S06：遮罩必须看得见。原来这里是 background: transparent —— 弹层弹出来时
+   底下网页一点没变暗，用户看不出「这是模态、要先处理它」，观感就是「点了添加，界面像卡住」。
+   浅色主题用低饱和冷灰压暗，深色主题用纯黑稍重一档；两档都只压暗不改色相。 */
+#scrim { position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, #0b1220 30%, transparent); }
+:root[data-mode='dark'] #scrim { background: color-mix(in srgb, #000 50%, transparent); }
+#scrim[hidden] { display: none; }
+#sheet {
+  position: absolute; right: calc(var(--rail-w) + 12px); top: 12px; z-index: 25;
+  width: 300px;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 13px 11px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  /* 浮层卡片：唯一允许的阴影档（单层 0 1px 3px rgba(0,0,0,.10)） */
+  box-shadow: var(--shadow-pop);
+}
+#sheet[hidden] { display: none; }
+#sheet h3 { margin: 0; font-size: 12.5px; font-weight: 650; padding-right: 26px; }
+#sheet label { display: block; font-size: 11.5px; color: var(--muted); margin: 0 0 4px; }
+#sheet input {
+  width: 100%; height: 30px; padding: 0 9px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text); font-size: 12px; outline: none;
+  user-select: text;
+}
+/* focus 只换边框色，不加 3px 外发光（契约：不加 outline 光环 / 外发光） */
+#sheet input:focus { border-color: var(--accent); }
+#sheet .row { display: flex; gap: 8px; align-items: center; margin-top: 2px; }
+#sheet .hint { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.chipbar { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip {
+  height: 24px; padding: 0 9px;
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-3); color: var(--text);
+  font-size: 11px; cursor: pointer; white-space: nowrap;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+}
+.chip:hover { background: var(--surface-2); }
+.btn {
+  height: 30px; padding: 0 13px;
+  border: 0; border-radius: var(--radius-sm);
+  background: var(--accent); color: var(--on-accent);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.btn.ghost { background: var(--surface-3); color: var(--text); }
+.btn:disabled { opacity: .45; cursor: default; }
+/* 按下态只把底色压深，不做位置偏移（契约：hover/active 不允许位移） */
+.btn:active { background: color-mix(in srgb, var(--accent) 84%, #000); }
+
+/* 图标长按拖拽排序（鱼仔 m01715）：被拖的那个抬起来，其他图标让位 */
+body.sorting #rail .rbtn.site { transition: transform .12s ease; }
+/* 被拖起的图标当成一张小浮层：单层 shadow-pop + 容器圆角 */
+.rbtn.lift {
+  z-index: 30; cursor: grabbing;
+  box-shadow: var(--shadow-pop);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+body.sorting #rail .rbtn.site .ico { pointer-events: none; }
+
+/* 拖拽时的宽度气泡 */
+#tip {
+  position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+  /* 宽度气泡：胶囊圆角改 --radius-sm（全仓不许胶囊形态）；
+     translateX(-50%) 是居中定位，不是 hover 位移，保留。 */
+  padding: 3px 9px; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--text) 88%, transparent);
+  color: var(--on-accent); font-size: 11px; font-variant-numeric: tabular-nums;
+  z-index: 30; pointer-events: none;
+}
+
+/* 加载失败等「错误」提示（t49 S07）：与宽度气泡 #tip 分开成两个元素。
+   两者语义完全不同 —— 气泡是拖拽的实时数值反馈（polite、转瞬即走），
+   这里是「这个网站打不开」的告警（assertive、要让人立刻注意到）。
+   共用一个元素会导致屏幕阅读器把拖拽数值当错误播报，也让样式只能折中。 */
+#tipErr {
+  position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  padding: 4px 10px; border-radius: var(--radius-sm);
+  background: var(--danger); color: #fff;
+  font-size: 11.5px; line-height: 1.5; text-align: center;
+  z-index: 31; pointer-events: none;
+}
+#tipErr[hidden] { display: none; }
+
+/* 表单行内错误（t49 S05）：原来是 alert() —— 会打断整个应用、不可样式化、也不带焦点语义 */
+/* t49 自测修正：原来正文色直接用 --danger（#dc2626）压在 12% 红底上，
+   实测浅色 3.59:1 / 深色 3.37:1，低于 AA 4.5 —— 报错文字本身就是「要读的内容」，不能拿颜色换对比。
+   现在错误语义由「红底 + 红边框 + ⚠ 图标」表达，正文用 --text（浅色 13+ / 深色 12+），
+   眼睛一眼能看出出错，读起来也不费劲。 */
+.sheet-err {
+  margin: 0; padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border));
+  color: var(--text); font-size: 11.5px; line-height: 1.5;
+}
+.sheet-err::before { content: '⚠ '; color: var(--danger); }
+.sheet-err[hidden] { display: none; }
+
+/* 顶部小提示（加载失败等） */
+#toast {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  padding: 10px 14px; border-radius: var(--radius-md);
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+  color: var(--text); font-size: 12px; text-align: center; line-height: 1.6;
+  z-index: 30; pointer-events: none;
+  display: none;
+}

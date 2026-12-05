@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>新标签页</title>
+<link rel="stylesheet" href="./newtab.css" />
+</head>
+<body>
+<div class="bg-layer" id="bgLayer"></div>
+<div class="bg-dim" id="bgDim"></div>
+<main class="wrap">
+  <div class="clock" id="clock">--:--</div>
+  <div class="hello" id="hello">新标签页</div>
+
+  <form class="search" id="searchForm" autocomplete="off">
+    <button type="button" class="search-engine-btn" id="engineBtn" title="点击切换或自定义搜索引擎">
+      <span class="search-engine-badge" id="engineBadge">B</span>
+      <span class="search-engine-caret" aria-hidden="true">▾</span>
+    </button>
+    <input id="q" name="q" placeholder="使用 Bing（必应）搜索，或输入网址直接打开" spellcheck="false" />
+    <div class="engine-menu" id="engineMenu" hidden></div>
+  </form>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="section-title">快捷入口</span>
+      <span class="head-acts">
+        <button class="link-btn" id="btnBg" title="调整背景：预设渐变 / 纯色 / 图片（支持 GIF 动图）">🖼 背景</button>
+        <button class="link-btn" id="btnAdd">+ 添加</button>
+      </span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="section" id="recentSection" hidden>
+    <div class="section-head">
+      <span class="section-title">最近关闭</span>
+      <button class="link-btn" id="btnClearRecent">清空</button>
+    </div>
+    <div class="recent" id="recent"></div>
+  </section>
+</main>
+<script src="./newtab.js"></script>
+</body>
+</html>

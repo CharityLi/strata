@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN" data-accent="blue" data-mode="light">
+<head>
+<meta charset="utf-8" />
+<title>侧边栏</title>
+<link rel="stylesheet" href="styles/base.css" />
+<!-- 侧栏视图必须与主壳共用同一套外观变量：base.css 只有 :root 变量 + 滚动条规则，
+     它的 html,body{background:var(--bg)} 由下面 sidebar.css 的 html,body{background:transparent}
+     覆盖（加载顺序在后），所以侧栏仍然透出底下的网页，不会变成一块色板。
+     2026-11-21 t46：不加载 base.css 时，sidebar.css 里所有 var(--surface*/--border*/--radius*)
+     都解析失败（实测按钮圆角 0px、图标条无底色），详见 sidebar.css 顶部说明。 -->
+<link rel="stylesheet" href="styles/sidebar.css" />
+</head>
+<body>
+  <!-- 图标条：常驻右侧，不随容器变化。站点图标 + 「刷新 / 收起 / 添加」都在这里，
+       面板里不放任何常驻控件 —— 面板区域被原生站点视图整块盖住，壳里画什么都看不见。 -->
+  <nav id="rail" aria-label="侧边栏"></nav>
+
+  <!-- 面板：从图标条左侧展开，浮在网页之上；站点页由主进程的原生视图盖满整个 #view 区域 -->
+  <section id="panel" hidden>
+    <div id="view"></div>
+    <div id="empty" hidden>
+      <div class="etitle">还没有添加网站</div>
+      <div class="ehint">添加的网站会用一份独立、但与所有容器共享的登录态。</div>
+      <button id="btnEmptyAdd" class="btn">＋ 添加网站</button>
+    </div>
+    <!-- t49 S07：两个提示分开。#tip 是拖拽宽度气泡（polite，转瞬即逝的数值反馈），
+         #tipErr 是「这个网站加载失败」的告警（assertive，要立刻被注意到）。
+         原来两者共用一个 #tip，屏幕阅读器会把拖拽数值也当错误播报。 -->
+    <div id="tip" role="status" aria-live="polite" hidden></div>
+    <div id="tipErr" role="alert" aria-live="assertive" hidden></div>
+    <!-- 拖拽手柄必须是 #panel 的直属子元素：之前放在 #head 里，绝对定位的定位祖先变成 #head，
+         结果手柄只有标题栏那么高（37px），面板正文区域左边根本抓不到，表现为「拖不动」。 -->
+    <div id="grip" title="拖动调整宽度（双击恢复默认）"></div>
+  </section>
+
+  <!-- 弹层（添加网站 / 重命名）：0.5.47 起是贴在图标条左侧的小卡片，不占面板，
+       面板收起时也能弹。遮罩负责「点外面关闭」。 -->
+  <div id="scrim" hidden></div>
+  <div id="sheet" hidden></div>
+
+  <script src="sidebar.js" type="module"></script>
+</body>
+</html>

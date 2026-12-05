@@ -1,0 +1,17 @@
+#!/bin/bash
+# fxkctl 启动壳：优先用系统 node，没有就用项目内 Electron 的 node 模式
+set -euo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(dirname "$DIR")"
+
+if command -v node >/dev/null 2>&1; then
+  exec node "$DIR/fxkctl.mjs" "$@"
+fi
+
+NODE="$ROOT/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron"
+if [ ! -x "$NODE" ]; then
+  echo "没有可用的 node，且未找到项目内 electron" >&2
+  exit 1
+fi
+export ELECTRON_RUN_AS_NODE=1
+exec "$NODE" "$DIR/fxkctl.mjs" "$@"

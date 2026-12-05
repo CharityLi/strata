@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>弹窗测试</title>
+<style>body{font:14px/1.8 -apple-system,"PingFang SC";padding:30px}button{padding:8px 16px;border-radius:8px;border:1px solid #ccc;background:#f6f7f9;cursor:pointer}</style></head>
+<body><h2>window.open 测试</h2>
+<button id="op">打开新网页（window.open）</button>
+<button id="blank">target=_blank 链接</button>
+<a id="lnk" href="http://127.0.0.1:8899/isolation.html" target="_blank">普通 _blank 链接</a>
+<script>
+document.getElementById('op').onclick=()=>window.open('http://127.0.0.1:8899/isolation.html','_blank')
+document.getElementById('blank').onclick=()=>{const a=document.createElement('a');a.href='http://127.0.0.1:8899/isolation.html';a.target='_blank';a.click()}
+</script></body></html>

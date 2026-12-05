@@ -1,0 +1,37 @@
+{
+  "name": "strata-browser",
+  "productName": "Strata",
+  "version": "2.2.0",
+  "private": true,
+  "type": "module",
+  "main": "src/main/index.js",
+  "description": "Strata — 多账号隔离容器浏览器 + Agent 网关",
+  "scripts": {
+    "start": "./run.sh",
+    "test": "bash .tools/test.sh",
+    "ctl": "./bin/fxkctl",
+    "build": "./build.sh",
+    "dmg": "./.tools/make-dmg.sh",
+    "ui:dev": "vite",
+    "ui:build": "vite build",
+    "ui:typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "electron": "^44.7.0",
+    "ws": "^8.18.3"
+  },
+  "bin": {
+    "strata": "./bin/strata.mjs",
+    "fxkctl": "./bin/fxkctl.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "lucide-react": "^1.79.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

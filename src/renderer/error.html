@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>无法访问此页面</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --border: rgba(15, 23, 42, 0.09);
+    --text: #0f172a;
+    --text-2: #475569;
+    --text-3: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --btn-bg: #f1f5f9;
+    --btn-hover: #e2e8f0;
+    --code-bg: #f8fafc;
+    --warn-bg: rgba(239, 68, 68, 0.09);
+    --warn-fg: #dc2626;
+    --shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+  }
+  :root[data-theme="dark"] {
+    --bg: #161b22;
+    --card: #1f2630;
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #e6edf3;
+    --text-2: #9fb0c3;
+    --text-3: #7d8ea1;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --btn-bg: #2a3340;
+    --btn-hover: #354050;
+    --code-bg: #161b22;
+    --warn-bg: rgba(248, 113, 113, 0.14);
+    --warn-fg: #f87171;
+    --shadow: 0 10px 34px rgba(0, 0, 0, 0.32);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px;
+  }
+  .card {
+    width: 100%;
+    max-width: 540px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+    box-shadow: var(--shadow);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  .sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .url-box {
+    margin: 14px 0 12px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text-2);
+    word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  .tips {
+    margin: 10px 0 16px;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.65;
+  }
+  .tips li { margin: 2px 0; }
+  .code-line {
+    font-size: 11.5px;
+    color: var(--text-3);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    margin-bottom: 18px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--btn-bg);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 120ms ease, opacity 120ms ease;
+  }
+  .btn:hover { background: var(--btn-hover); }
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .btn[hidden] { display: none; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="head">
+      <div class="badge" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <div>
+        <h1 id="title">无法访问此页面</h1>
+        <p class="sub" id="summary">目标页面加载失败，并非白屏卡死。</p>
+      </div>
+    </div>
+
+    <div class="url-box" id="urlBox"></div>
+    <ul class="tips" id="tips"></ul>
+    <div class="code-line" id="codeLine"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="btnRetry" type="button">重新加载</button>
+      <button class="btn" id="btnHttp" type="button" hidden>改用 HTTP 访问</button>
+      <button class="btn" id="btnSearch" type="button" hidden>用搜索引擎搜索</button>
+      <button class="btn" id="btnBack" type="button" hidden>返回上一页</button>
+    </div>
+  </main>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var rawUrl = params.get('url') || '';
+  var code = Number(params.get('code') || 0);
+  var desc = String(params.get('desc') || '');
+  var theme = params.get('theme') === 'dark' ? 'dark' : 'light';
+  var engine = params.get('engine') || 'bing';
+  var engineLabel = params.get('engineLabel') || (engine === 'baidu' ? '百度' : 'Bing');
+  var searchTemplate = params.get('searchTemplate') || (engine === 'baidu' ? 'https://www.baidu.com/s?wd={q}' : 'https://www.bing.com/search?q={q}');
+
+  function applyTheme(m) {
+    document.documentElement.dataset.theme = m === 'dark' ? 'dark' : 'light';
+  }
+  applyTheme(theme);
+  window.__fxkSetThemeMode = applyTheme;
+
+  var host = '';
+  try { host = new URL(rawUrl).host; } catch (e) {}
+  document.title = host ? ('无法访问 · ' + host) : '无法访问此页面';
+
+  var MAP = {
+    ERR_NAME_NOT_RESOLVED: {
+      title: '找不到该网址对应的服务器',
+      summary: '域名解析失败，无法找到目标主机。',
+      tips: [
+        '检查网址是否有拼写错误（若原本想搜索关键词，可点下方「用搜索引擎搜索」）',
+        '若是局域网 / NAS 主机名（如内网域名），请确认已连入对应局域网或改用 IP 地址',
+        '检查当前 DNS 或代理设置是否正常'
+      ],
+      allowSearch: true
+    },
+    ERR_INTERNET_DISCONNECTED: {
+      title: '未连接到互联网',
+      summary: '当前设备似乎处于离线状态。',
+      tips: [
+        '检查 Wi-Fi 或网线连接是否正常',
+        '网络恢复后点击「重新加载」'
+      ]
+    },
+    ERR_CONNECTION_TIMED_OUT: {
+      title: '连接超时',
+      summary: '服务器响应时间过长，未能建立连接。',
+      tips: [
+        '检查网络连接，或确认是否需要开启/切换代理（系统代理或容器独立代理）',
+        '稍后点击「重新加载」再试'
+      ]
+    },
+    ERR_TIMED_OUT: {
+      title: '连接超时',
+      summary: '请求超过等待时限未收到回应。',
+      tips: [
+        '确认目标站点可访问，或检查代理设置',
+        '点击「重新加载」重试'
+      ]
+    },
+    ERR_CONNECTION_REFUSED: {
+      title: '服务器拒绝了连接',
+      summary: '目标主机已回应，但对应端口未接受连接。',
+      tips: [
+        '若是本机或内网服务（localhost / NAS / 局域网 IP），请确认服务进程与端口已启动',
+        '若网站不支持 HTTPS，可尝试改用 HTTP 访问'
+      ],
+      allowHttp: true
+    },
+    ERR_ADDRESS_UNREACHABLE: {
+      title: '无法到达目标地址',
+      summary: '当前网络路由无法访问该 IP 或网段。',
+      tips: [
+        '若是局域网或公司内网地址，请确认处于同一网络或已开启 VPN',
+        '检查代理规则是否错误地代理了内网网段'
+      ]
+    },
+    ERR_EMPTY_RESPONSE: {
+      title: '服务器未发送任何数据',
+      summary: '连接已建立，但目标服务器中断连接并返回了空响应。',
+      tips: [
+        '若是内网服务，请检查服务是否异常或端口协议是否匹配（HTTP / HTTPS）',
+        '检查代理设置，或稍后点击「重新加载」'
+      ],
+      allowHttp: true
+    },
+    ERR_CONNECTION_RESET: {
+      title: '连接被重置',
+      summary: '与服务器的网络传输意外中断。',
+      tips: [
+        '可能是网络波动、防火墙拦截或代理节点异常',
+        '尝试切换代理节点或点击「重新加载」'
+      ]
+    },
+    ERR_CONNECTION_CLOSED: {
+      title: '连接意外关闭',
+      summary: '目标服务器提前关闭了连接。',
+      tips: [
+        '请检查网络或代理节点是否稳定',
+        '点击「重新加载」重试'
+      ]
+    },
+    ERR_PROXY_CONNECTION_FAILED: {
+      title: '代理服务器连接失败',
+      summary: '无法连接到当前配置的代理服务器。',
+      tips: [
+        '检查系统代理客户端（如 Clash / Surge 等）是否已运行',
+        '如为当前容器单独配置了代理，请在容器右键菜单中检查代理地址'
+      ]
+    },
+    ERR_TUNNEL_CONNECTION_FAILED: {
+      title: '代理隧道建立失败',
+      summary: '代理服务器无法为目标站点建立 HTTPS 隧道。',
+      tips: [
+        '检查代理节点状态或切换可用节点',
+        '点击「重新加载」重试'
+      ]
+    },
+    ERR_NETWORK_CHANGED: {
+      title: '网络环境已切换',
+      summary: '加载过程中检测到网络切换，请求已中止。',
+      tips: [
+        '等待新网络稳定后点击「重新加载」即可'
+      ]
+    },
+    ERR_INVALID_URL: {
+      title: '网址格式无效',
+      summary: '输入的地址不是有效的 URL 格式。',
+      tips: [
+        '检查地址栏中的协议和字符格式，或改用搜索引擎搜索'
+      ],
+      allowSearch: true
+    }
+  };
+
+  var isSsl = /^ERR_SSL_|^ERR_CERT_/i.test(desc) || (code <= -200 && code >= -220) || code === -107;
+  var info = MAP[desc] || (isSsl ? {
+    title: '安全连接失败（HTTPS / 证书错误）',
+    summary: '无法与目标站点建立受信任的加密连接。',
+    tips: [
+      '若是本机或局域网服务未配置 HTTPS，请尝试点击「改用 HTTP 访问」',
+      '请检查系统时间是否准确，或代理是否启用了不受信任的 HTTPS 解密'
+    ],
+    allowHttp: true
+  } : {
+    title: '无法访问此页面',
+    summary: '目标页面加载失败，请检查网址或网络状态。',
+    tips: [
+      '确认网址拼写无误，且当前网络或代理正常',
+      '点击「重新加载」重试，或改用搜索引擎搜索'
+    ],
+    allowSearch: true
+  });
+
+  document.getElementById('title').textContent = info.title;
+  document.getElementById('summary').textContent = info.summary;
+
+  var urlBox = document.getElementById('urlBox');
+  if (rawUrl) {
+    urlBox.textContent = rawUrl;
+  } else {
+    urlBox.style.display = 'none';
+  }
+
+  var tipsEl = document.getElementById('tips');
+  (info.tips || []).forEach(function (t) {
+    var li = document.createElement('li');
+    li.textContent = t;
+    tipsEl.appendChild(li);
+  });
+
+  var codeText = [desc || 'LOAD_FAILED', code ? ('(' + code + ')') : ''].filter(Boolean).join(' ');
+  document.getElementById('codeLine').textContent = '错误码：' + codeText;
+
+  var btnRetry = document.getElementById('btnRetry');
+  btnRetry.addEventListener('click', function () {
+    if (rawUrl) location.replace(rawUrl);
+    else location.reload();
+  });
+
+  var btnHttp = document.getElementById('btnHttp');
+  if (info.allowHttp && /^https:\/\//i.test(rawUrl)) {
+    btnHttp.hidden = false;
+    btnHttp.addEventListener('click', function () {
+      location.replace(rawUrl.replace(/^https:\/\//i, 'http://'));
+    });
+  }
+
+  var btnSearch = document.getElementById('btnSearch');
+  if (rawUrl) {
+    var searchTerm = rawUrl.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    if (searchTerm) {
+      btnSearch.hidden = false;
+      btnSearch.textContent = '用 ' + engineLabel + ' 搜索';
+      btnSearch.addEventListener('click', function () {
+        var enc = encodeURIComponent(searchTerm);
+        var target = searchTemplate.indexOf('{q}') !== -1
+          ? searchTemplate.replace(/\{q\}/g, enc)
+          : (searchTemplate + enc);
+        location.replace(target);
+      });
+    }
+  }
+
+  var btnBack = document.getElementById('btnBack');
+  if (history.length > 1) {
+    btnBack.hidden = false;
+    btnBack.addEventListener('click', function () { history.back(); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>登录页（密码气泡自检）</title>
+<style>body{font:14px -apple-system,"PingFang SC",sans-serif;background:#f6f8fb;margin:0;display:grid;place-items:center;height:100vh}
+form{background:#fff;padding:28px 32px;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.12);width:320px}
+h1{font-size:17px;margin:0 0 18px}label{display:block;font-size:12px;color:#64748b;margin:12px 0 6px}
+input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #d7dde7;border-radius:8px;font-size:13px}
+button{margin-top:20px;width:100%;padding:10px;border:0;border-radius:9px;background:#3b82f6;color:#fff;font-size:14px;cursor:pointer}</style>
+</head><body>
+<form id="f" autocomplete="on">
+  <h1>账号登录</h1>
+  <label>邮箱</label><input name="email" type="email" placeholder="请输入邮箱" autocomplete="username">
+  <label>密码</label><input name="password" type="password" placeholder="请输入密码" autocomplete="current-password">
+  <button type="submit">登录</button>
+</form>
+<script>document.getElementById('f').addEventListener('submit',function(e){e.preventDefault()})</script>
+</body></html>

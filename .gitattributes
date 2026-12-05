@@ -1,0 +1,5 @@
+# GitHub 语言统计校准
+src/renderer-v2/** linguist-generated=true
+src/main/inject/builtin/fxk-helper.user.js linguist-vendored=true
+docs/** linguist-documentation=true
+package-lock.json linguist-generated=true
